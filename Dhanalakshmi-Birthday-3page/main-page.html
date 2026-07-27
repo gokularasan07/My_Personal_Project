@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My SweetHeart</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html{ scroll-behavior:smooth; }
+  body{
+    font-family:'Quicksand', sans-serif;
+    background:#fff5f8;
+    color:#5a2438;
+    overflow-x:hidden;
+  }
+  .script{ font-family:'Dancing Script', cursive; }
+  h1,h2{ font-family:'Dancing Script', cursive; font-weight:700; }
+  ::selection{ background:#ff9ebb; color:#fff; }
+
+  /* ---------- Header / Nav ---------- */
+  header{
+    position:fixed; top:0; left:0; right:0; z-index:50;
+    background:rgba(255,245,248,0.85); backdrop-filter:blur(8px);
+    padding:0.8rem 1rem; text-align:center;
+    box-shadow:0 2px 12px rgba(230,0,92,0.08);
+  }
+  header h1{ font-size:clamp(1.2rem, 3vw, 1.7rem); color:#e6005c; }
+  nav{ margin-top:0.5rem; display:flex; flex-wrap:wrap; justify-content:center; gap:0.4rem 0.9rem; }
+  nav a{
+    color:#7a2e4d; text-decoration:none; font-size:0.85rem; font-weight:600;
+    padding:0.25rem 0.5rem; border-radius:999px; transition:background 0.3s, color 0.3s;
+  }
+  nav a:hover{ background:#ff9ebb; color:#fff; }
+
+  main{ padding-top:120px; }
+
+  .section{
+    min-height:100vh; padding:5rem 1.5rem 4rem; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; text-align:center; position:relative;
+    scroll-margin-top:110px; z-index:0;
+  }
+  .section h2{ font-size:clamp(2.2rem, 6vw, 3.4rem); color:#e6005c; margin-bottom:0.5rem; }
+  .section .sub{ color:#a05070; font-style:italic; margin-bottom:2.2rem; }
+
+  .section-bg{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:-2; }
+  .section-overlay{ position:absolute; inset:0; z-index:-1; }
+
+  .music-toggle{
+    position:absolute; top:1rem; right:1rem; z-index:5;
+    width:42px; height:42px; border-radius:50%;
+    background:rgba(230,0,92,.85); color:#fff; border:none;
+    font-size:1.1rem; cursor:pointer; box-shadow:0 4px 12px rgba(230,0,92,.4);
+    transition:transform .2s ease, background .3s ease;
+  }
+  .music-toggle:hover{ transform:scale(1.08); }
+  .music-toggle.playing{ background:#5a2438; }
+
+  .lang-toggle-btn{
+    background:transparent; border:1px solid #e6005c; color:#e6005c;
+    font-family:'Quicksand',sans-serif; font-weight:600; font-size:.85rem;
+    padding:.45rem 1.2rem; border-radius:999px; cursor:pointer; margin-bottom:1.6rem;
+    transition:background .3s ease, color .3s ease;
+  }
+  .lang-toggle-btn:hover{ background:#e6005c; color:#fff; }
+  .lang-block:not(.active){ display:none !important; }
+
+  /* ---------- Scroll-reveal animation ---------- */
+  /* Any element with class="reveal" starts hidden/offset and animates in
+     the moment it scrolls into view (see IntersectionObserver in the script
+     at the bottom). .stagger children get an increasing delay so lists and
+     grids animate in one-by-one instead of all at once. */
+  .reveal{
+    opacity:0; transform:translateY(28px);
+    transition:opacity .7s ease, transform .7s ease;
+  }
+  .reveal.in-view{ opacity:1; transform:translateY(0); }
+  .stagger > *{ opacity:0; transform:translateY(20px); transition:opacity .55s ease, transform .55s ease; }
+  .stagger.in-view > *{ opacity:1; transform:translateY(0); }
+  .stagger.in-view > *:nth-child(1){ transition-delay:.05s; }
+  .stagger.in-view > *:nth-child(2){ transition-delay:.15s; }
+  .stagger.in-view > *:nth-child(3){ transition-delay:.25s; }
+  .stagger.in-view > *:nth-child(4){ transition-delay:.35s; }
+  .stagger.in-view > *:nth-child(5){ transition-delay:.45s; }
+  .stagger.in-view > *:nth-child(6){ transition-delay:.55s; }
+
+  /* ---------- Hero ---------- */
+  #hero .headline{ font-size:clamp(2.6rem, 9vw, 5.2rem); color:#e6005c; line-height:1.1; text-shadow:0 3px 18px rgba(230,0,92,0.25); }
+  #hero .tagline{ margin-top:1.4rem; font-size:1.15rem; color:#7a2e4d; max-width:34ch; }
+  .heart-fall{ position:absolute; top:-8%; font-size:1.3rem; color:#ff6f91; opacity:0.75; pointer-events:none; animation:fall linear infinite; }
+  @keyframes fall{ 0%{ transform:translateY(0) rotate(0deg); opacity:0;} 10%{opacity:0.8;} 100%{ transform:translateY(115vh) rotate(360deg); opacity:0;} }
+  .scroll-cue{ position:absolute; bottom:2rem; font-size:0.75rem; letter-spacing:0.15em; text-transform:uppercase; color:#a05070; animation:bob 2s ease-in-out infinite; }
+  @keyframes bob{ 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(6px);} }
+
+  /* ---------- Gallery ---------- */
+  .gallery-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:1.2rem; max-width:760px; width:100%; }
+  .polaroid{
+    background:#fff; padding:0.7rem 0.7rem 1.6rem; border-radius:6px;
+    box-shadow:0 8px 20px rgba(230,0,92,0.15); transform:rotate(var(--r,0deg));
+    transition:transform 0.3s ease;
+  }
+  .polaroid:nth-child(1){ --r:-3deg; } .polaroid:nth-child(2){ --r:2deg; } .polaroid:nth-child(3){ --r:-1deg; }
+  .polaroid:nth-child(4){ --r:3deg; } .polaroid:nth-child(5){ --r:-2deg; } .polaroid:nth-child(6){ --r:1deg; }
+  /* stagger keeps its own translateY(20px) baseline, the rotation applies on top once revealed */
+  .stagger.in-view > .polaroid{ transform:rotate(var(--r,0deg)) translateY(0); }
+  .stagger > .polaroid{ transform:rotate(var(--r,0deg)) translateY(20px); }
+  .polaroid:hover{ transform:rotate(0deg) scale(1.05) !important; }
+  .polaroid .frame-box{
+    aspect-ratio:4/5; background:linear-gradient(160deg,#ffe1ec,#ffc4dc);
+    border-radius:3px; display:flex; align-items:center; justify-content:center;
+    color:#a05070; font-size:0.8rem; font-style:italic; overflow:hidden;
+  }
+  .polaroid .frame-box img{ width:100%; height:100%; object-fit:cover; }
+  .polaroid .caption{ text-align:center; margin-top:0.5rem; font-family:'Dancing Script',cursive; color:#7a2e4d; font-size:1.05rem; }
+  @media (max-width:640px){ .gallery-grid{ grid-template-columns:repeat(2,1fr); } }
+
+  /* ---------- Timeline ---------- */
+  .timeline-list{ position:relative; max-width:680px; width:100%; }
+  .timeline-list::before{
+    content:""; position:absolute; left:50%; top:0; bottom:0; width:2px;
+    background:linear-gradient(180deg, transparent, #ff9ebb 8%, #ff9ebb 92%, transparent);
+    transform:translateX(-50%);
+  }
+  .t-item{ position:relative; width:100%; padding:2rem 0; display:flex; justify-content:center; }
+  .t-item .t-card{ width:44%; text-align:right; padding-right:2.2rem; }
+  .t-item:nth-child(even) .t-card{ order:2; text-align:left; padding-right:0; padding-left:2.2rem; }
+  .t-item .t-date{ font-style:italic; color:#e6005c; font-size:0.9rem; display:block; margin-bottom:0.3rem; }
+  .t-item .t-title{ font-family:'Dancing Script',cursive; font-size:1.5rem; color:#5a2438; }
+  .t-item .t-desc{ color:#a05070; font-size:0.95rem; margin-top:0.3rem; }
+  .t-dot{ position:absolute; left:50%; top:2.4rem; width:11px; height:11px; border-radius:50%; background:#e6005c; transform:translateX(-50%); box-shadow:0 0 0 4px #fff5f8, 0 0 0 5px #ff9ebb; }
+  @media (max-width:640px){
+    .timeline-list::before{ left:14px; }
+    .t-item{ justify-content:flex-start; padding-left:2.2rem; }
+    .t-item .t-card, .t-item:nth-child(even) .t-card{ width:100%; text-align:left; padding:0; }
+    .t-dot{ left:14px; }
+  }
+  .editable-note{ font-size:0.8rem; color:#e6005c; font-style:italic; margin-top:1.5rem; opacity:0.85; }
+
+  /* ---------- Love Letter ---------- */
+  .letter-card{
+    max-width:600px; text-align:left; background:rgba(255,250,252,.92);
+    border:1px solid rgba(230,0,92,0.15); border-radius:10px;
+    padding:2.8rem clamp(1.4rem,5vw,3.2rem); box-shadow:0 10px 30px rgba(230,0,92,0.12);
+    position:relative;
+  }
+  .letter-card::before{ content:"❦"; color:#e6005c; font-size:1.5rem; display:block; text-align:center; margin-bottom:1rem; }
+  .letter-card p{ font-size:1.1rem; line-height:1.85; color:#5a2438; margin-bottom:1.1rem; }
+  .letter-card .sign{ font-family:'Dancing Script',cursive; font-size:1.4rem; color:#e6005c; text-align:right; margin-top:1.5rem; }
+
+  /* ---------- Reasons ---------- */
+  .reasons-list{ list-style:none; max-width:600px; text-align:left; display:flex; flex-direction:column; gap:1.1rem; }
+  .reasons-list li{
+    background:rgba(255,250,252,.92); border-left:4px solid #e6005c; padding:1rem 1.3rem;
+    border-radius:8px; box-shadow:0 6px 16px rgba(230,0,92,0.1); color:#5a2438; font-size:1.05rem;
+  }
+  .reasons-list li::before{ content:"❤ "; color:#e6005c; }
+
+  /* ---------- Birthday Cake (3D + knife + falling slice) ---------- */
+  .cake-wrap{ display:flex; flex-direction:column; align-items:center; }
+  .cake-scene{ perspective:700px; position:relative; width:220px; margin-bottom:1.5rem; padding-top:70px; }
+  .cake{ position:relative; width:100%; height:140px; transform-style:preserve-3d; }
+  .candles{ display:flex; justify-content:center; gap:22px; position:relative; z-index:3; height:46px; }
+  .candle{ width:6px; height:34px; background:#ffd166; border-radius:2px; position:relative; }
+  .flame{
+    position:absolute; top:-16px; left:50%; transform:translateX(-50%);
+    width:10px; height:16px; background:radial-gradient(circle, #fff6b0, #ff8a00 70%);
+    border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;
+    animation:flicker 0.5s ease-in-out infinite alternate;
+    transition:transform 0.7s ease, opacity 0.7s ease;
+  }
+  .flame.out-left{ transform:translate(-46px,-14px) scale(0.15); opacity:0; }
+  .flame.out-right{ transform:translate(46px,-14px) scale(0.15); opacity:0; }
+  @keyframes flicker{ 0%{ transform:translateX(-50%) scale(1) rotate(-3deg);} 100%{ transform:translateX(-50%) scale(1.1) rotate(3deg);} }
+
+  .cake-half{
+    position:absolute; top:0; width:50%; height:100%; overflow:hidden;
+    transition:transform 0.8s ease, opacity 0.8s ease; transform-origin:center;
+  }
+  .cake-half.left{ left:0; transform-origin:right center; }
+  .cake-half.right{ right:0; transform-origin:left center; }
+  .cake-half .layer{ width:200%; position:relative; border-radius:10px 10px 4px 4px; }
+  .cake-half.right .layer{ margin-left:-100%; }
+  .layer-top{ height:60px; background:linear-gradient(180deg,#ffb3cf,#ff8fb8); margin-top:-4px; }
+  .layer-top::after{ content:""; position:absolute; top:0; left:0; right:0; height:14px; background:repeating-linear-gradient(90deg,#fff 0 10px, transparent 10px 20px); opacity:0.6; }
+  .layer-bottom{ height:80px; background:linear-gradient(180deg,#ff8fb8,#e6005c); border-radius:4px 4px 12px 12px; }
+
+  .cake.cut .cake-half.left{ transform:translateX(-16px) rotateY(-22deg); }
+  .cake.cut .cake-half.right{ transform:translateX(16px) rotateY(22deg); }
+  .cake.dropped .cake-half.right{ transform:translate(46px,190px) rotateY(35deg); opacity:0; }
+
+  .slice-line{
+    position:absolute; top:0; left:50%; width:2px; height:0%;
+    background:#fffafc; z-index:4; transform:translateX(-50%);
+    transition:height 0.8s ease;
+  }
+  .cake.slicing .slice-line{ height:100%; }
+
+  .knife{
+    position:absolute; top:-10px; left:50%; width:16px; height:100px;
+    transform:translateX(-50%) translateY(-70px) rotate(-25deg);
+    opacity:0; z-index:6; transition:transform 0.9s ease, opacity 0.4s ease;
+  }
+  .knife .blade{ width:100%; height:66%; background:linear-gradient(90deg,#f2f2f2,#c9c9c9); border-radius:2px 2px 8px 8px; box-shadow:0 2px 8px rgba(0,0,0,.3); }
+  .knife .handle{ width:100%; height:34%; background:#5a2438; border-radius:5px; margin-top:3px; }
+  .knife.show{ opacity:1; transform:translateX(-50%) translateY(60px) rotate(-8deg); }
+  .knife.retract{ opacity:0; transform:translateX(-50%) translateY(-50px) rotate(-25deg); }
+
+  .cut-btn{
+    background:#e6005c; color:#fff; border:none; font-family:'Quicksand',sans-serif;
+    font-weight:600; font-size:1rem; padding:0.8rem 2.2rem; border-radius:999px;
+    cursor:pointer; box-shadow:0 6px 16px rgba(230,0,92,0.35); transition:transform 0.25s, background 0.25s;
+  }
+  .cut-btn:hover{ background:#ff2d78; transform:translateY(-2px); }
+  .cut-btn:disabled{ opacity:0.6; cursor:default; }
+  #cakeMsg{
+    margin-top:1.4rem; font-family:'Dancing Script',cursive; font-size:1.5rem; color:#e6005c;
+    opacity:0; transition:opacity 0.8s ease;
+  }
+  #cakeMsg.show{ opacity:1; }
+
+  /* ---------- Gifts ---------- */
+  .pledge{
+    max-width:560px; font-family:'Dancing Script',cursive; font-size:clamp(1.5rem,4vw,2.1rem);
+    color:#7a2e4d; line-height:1.5; margin-bottom:2rem;
+  }
+  .gift-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; max-width:600px; width:100%; }
+  .gift-box{
+    aspect-ratio:1; border-radius:10px; overflow:hidden; cursor:pointer;
+    border:2px solid #e6005c; position:relative; box-shadow:0 6px 16px rgba(230,0,92,.18);
+    transition:transform .25s ease;
+  }
+  .gift-box:hover{ transform:scale(1.04); }
+  .gift-box img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .gift-box .gift-icon{
+    position:absolute; bottom:6px; right:6px; background:rgba(230,0,92,.85); color:#fff;
+    width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:.8rem;
+  }
+  @media (max-width:640px){ .gift-grid{ grid-template-columns:repeat(3,1fr); } }
+
+  /* ---------- Final Wish ---------- */
+  #final-wish h2{ color:#fffafc; }
+  #final-wish .msg{ max-width:560px; font-size:1.2rem; line-height:1.9; font-style:italic; color:#fffafc; }
+  #final-wish .big-love{ margin-top:2rem; font-family:'Dancing Script',cursive; font-size:clamp(2rem,6vw,3rem); color:#fffafc; }
+  #final-wish .lang-toggle-btn{ border-color:#fffafc; color:#fffafc; }
+  #final-wish .lang-toggle-btn:hover{ background:#fffafc; color:#e6005c; }
+  #final-wish .lang-block.active{ display:flex; flex-direction:column; align-items:center; text-align:center; }
+
+  /* ---------- Final Advice ---------- */
+  .cta-btn{
+    display:inline-block; margin-top:1.6rem; background:#e6005c; color:#fff; text-decoration:none;
+    font-family:'Quicksand',sans-serif; font-weight:600; font-size:1rem; padding:0.85rem 2.4rem;
+    border-radius:999px; box-shadow:0 6px 16px rgba(230,0,92,0.35); transition:transform .25s ease, background .25s ease;
+  }
+  .cta-btn:hover{ background:#ff2d78; transform:translateY(-2px); }
+
+  /* ---------- Footer ---------- */
+  footer{ text-align:center; padding:2.5rem 1rem 2rem; color:#a05070; font-size:0.85rem; font-style:italic; background:#fff5f8; }
+  .contact-links{ display:flex; justify-content:center; gap:1.2rem; margin-top:1.2rem; flex-wrap:wrap; }
+  .contact-links a{
+    text-decoration:none; color:#fff; background:#e6005c; font-style:normal; font-weight:600;
+    font-size:0.85rem; padding:0.55rem 1.2rem; border-radius:999px; display:inline-flex; align-items:center; gap:0.4rem;
+    box-shadow:0 4px 12px rgba(230,0,92,.3); transition:transform .2s ease, background .2s ease;
+  }
+  .contact-links a:hover{ background:#ff2d78; transform:translateY(-2px); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Happy Birthday, My Pondatti <span>❤️</span></h1>
+  <nav>
+    <a href="#hero">Hero</a>
+    <a href="#gallery">Gallery</a>
+    <a href="#timeline">TimeLine</a>
+    <a href="#love-letter">Love Letter</a>
+    <a href="#reasons">Reasons I Love You</a>
+    <a href="#birthday-cake">Birthday Cake</a>
+    <a href="#gifts">Gifts</a>
+    <a href="#final-wish">Final Wish</a>
+    <a href="#final-advice">Final Advice</a>
+    <a href="#footer">Footer</a>
+  </nav>
+</header>
+
+<main>
+
+  <!-- HERO -->
+  <section class="section" id="hero">
+    <img class="section-bg" src="Photos/Couple Images 2.jpg" alt="">
+    <div class="section-overlay" style="background:linear-gradient(160deg, rgba(255,225,236,.72), rgba(246,184,212,.72));"></div>
+    <button class="music-toggle" data-audio="audio-hero" title="Play/stop music">🎵</button>
+    <audio id="audio-hero" src="Audios/Engeyum neeyadi.mp3" loop></audio>
+    <h1 class="headline script reveal">Happy Birthday,<br>My Dhanalakshmi ❤️</h1>
+    <p class="tagline reveal">Today the world celebrates the same girl who quietly makes my whole life feel warm and worth it. This page is my little gift to you.</p>
+    <span class="scroll-cue">scroll down ↓</span>
+  </section>
+
+  <!-- GALLERY -->
+  <section class="section" id="gallery">
+    <img class="section-bg" src="Photos/Couple Images 3.jpg" alt="">
+    <div class="section-overlay" style="background:linear-gradient(rgba(255,245,248,.88), rgba(255,245,248,.88));"></div>
+    <button class="music-toggle" data-audio="audio-gallery" title="Play/stop music">🎵</button>
+    <audio id="audio-gallery" src="Audios/Butta Bomma.mp3" loop></audio>
+    <h2 class="script reveal">Our Little Moments</h2>
+    <p class="sub reveal">every photo, a memory I never want to lose</p>
+    <div class="gallery-grid stagger">
+      <div class="polaroid"><div class="frame-box"><img src="Photos/Dhanam 1.jpg" alt="us"></div><div class="caption">moment 1</div></div>
+      <div class="polaroid"><div class="frame-box"><img src="Photos/Dhanam 2.jpg" alt="us"></div><div class="caption">moment 2</div></div>
+      <div class="polaroid"><div class="frame-box"><img src="Photos/Dhanam 3.jpg" alt="us"></div><div class="caption">moment 3</div></div>
+      <div class="polaroid"><div class="frame-box"><img src="Photos/Dhanam 4.jpg" alt="us"></div><div class="caption">moment 4</div></div>
+      <div class="polaroid"><div class="frame-box"><img src="Photos/Dhanam 5.jpg" alt="us"></div><div class="caption">moment 5</div></div>
+      <div class="polaroid"><div class="frame-box"><img src="Photos/Dhanam 6.jpg" alt="us"></div><div class="caption">moment 6</div></div>
+    </div>
+  </section>
+
+  <!-- TIMELINE -->
+  <section class="section" id="timeline">
+    <img class="section-bg" src="Photos/Couple Images 4.jpg" alt="">
+    <div class="section-overlay" style="background:linear-gradient(180deg, rgba(255,245,248,.88), rgba(255,225,236,.88));"></div>
+    <button class="music-toggle" data-audio="audio-timeline" title="Play/stop music">🎵</button>
+    <audio id="audio-timeline" src="Audios/Unakkena vaazha Uyir.mp3" loop></audio>
+    <h2 class="script reveal">Our Story So Far</h2>
+    <p class="sub reveal">a placeholder timeline — sollunga, correct ah maathikuvom</p>
+    <div class="timeline-list stagger">
+      <div class="t-item">
+        <div class="t-dot"></div>
+        <div class="t-card">
+          <span class="t-date">27 July 2007 · 3:00 PM</span>
+          <div class="t-title">The day you were born</div>
+          <p class="t-desc">One evening at 3 o'clock, the world quietly became a little brighter — that was the day you arrived.</p>
+        </div>
+      </div>
+      <div class="t-item">
+        <div class="t-dot"></div>
+        <div class="t-card">
+          <span class="t-date">July 2025</span>
+          <div class="t-title">The day we met</div>
+          <p class="t-desc">The day our paths crossed, I never knew you would become the most beautiful part of my life.</p>
+        </div>
+      </div>
+      <div class="t-item">
+        <div class="t-dot"></div>
+        <div class="t-card">
+          <span class="t-date">August 2025</span>
+          <div class="t-title">Our first date</div>
+          <p class="t-desc">Every smile, every conversation, and every moment with you made that day unforgettable.</p>
+        </div>
+      </div>
+      <div class="t-item">
+        <div class="t-dot"></div>
+        <div class="t-card">
+          <span class="t-date">September 2025</span>
+          <div class="t-title">Became "us"</div>
+          <p class="t-desc">The day we chose each other, my heart found its forever home.</p>
+        </div>
+      </div>
+      <div class="t-item">
+        <div class="t-dot"></div>
+        <div class="t-card">
+          <span class="t-date">Today</span>
+          <div class="t-title">Still choosing you</div>
+          <p class="t-desc">And I'll keep choosing you, every single year.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOVE LETTER -->
+  <section class="section" id="love-letter">
+    <img class="section-bg" src="Photos/Couple Images 5.jpg" alt="">
+    <div class="section-overlay" style="background:linear-gradient(rgba(255,225,236,.88), rgba(255,225,236,.88));"></div>
+    <button class="music-toggle" data-audio="audio-letter" title="Play/stop music">🎵</button>
+    <audio id="audio-letter" src="Audios/En Jeevan.mp3" loop></audio>
+    <h2 class="script reveal">A Letter For You</h2>
+    <button class="lang-toggle-btn reveal" data-target="letter-lang">Switch to Tanglish</button>
+
+    <div class="letter-card lang-block active reveal" id="letter-lang-en">
+      <p>My dearest Dhanalakshmi,</p>
+      <p>I don't think I've ever told you enough how much calmer my life feels simply because you're in it. You have this quiet way of making even the most ordinary days feel like they matter — a phone call, a silly joke, the way you worry about me when I forget to eat. Small things, but they've become the things I can't imagine my life without.</p>
+      <p>On your birthday, I don't just want to wish you well — I want you to know that you are loved, deeply and without conditions, by someone who is endlessly grateful you chose to walk this life beside him.</p>
+      <p>Here's to another year of your laughter, your patience with me, and every ordinary Tuesday that somehow feels extraordinary because you're in it.</p>
+      <p class="sign">Forever yours,<br>Gokularasan M</p>
+    </div>
+
+    <div class="letter-card lang-block" id="letter-lang-tn">
+      <p>En arumaiyaana Dhanalakshmi,</p>
+      <p>Nee irukka bodhu enakku vaazhkai romba calm-a irukku nu naan solla ninaikkiren. Chinna chinna vishayangal — oru phone call, oru joke, nee enna kaapaathura mathiri kelvi kekurathu — ivallam enakku romba pidikkum, atha vittu vaazhavey mudiyaathu.</p>
+      <p>Un birthday-ku naan wish pannanumnu mattum ninaikkalla — nee romba deep-a, unconditional-a love pattavanga nu unaku therinjikonga nu naan wish pannuren.</p>
+      <p>Innoru varusham, un sirippu, en mistakes-ku un patience, ordinary Tuesday-um un aala special-a maaruthu — atha ellathukum cheers.</p>
+      <p class="sign">Endrendrum unnudaiyathu,<br>Gokularasan M</p>
+    </div>
+  </section>
+
+  <!-- REASONS -->
+  <section class="section" id="reasons">
+    <img class="section-bg" src="Photos/Couple Images 6.jpg" alt="">
+    <div class="section-overlay" style="background:linear-gradient(rgba(255,245,248,.88), rgba(255,245,248,.88));"></div>
+    <button class="music-toggle" data-audio="audio-reasons" title="Play/stop music">🎵</button>
+    <audio id="audio-reasons" src="Audios/Yeraalam aasai en nenjil.mp3" loop></audio>
+    <h2 class="script reveal">Reasons I Love You</h2>
+    <p class="sub reveal">just a few, out of endless more</p>
+    <button class="lang-toggle-btn reveal" data-target="reasons-lang">Switch to Tanglish</button>
+
+    <ul class="reasons-list lang-block active stagger" id="reasons-lang-en">
+      <li>The way you take care of me without ever asking for anything back.</li>
+      <li>You listen to me even when I don't say much, and somehow you still understand.</li>
+      <li>Your patience with me, even on the days I don't deserve it.</li>
+      <li>You've shown me what it feels like to be truly cared for, and I never want to lose that feeling.</li>
+      <li>Every time I think about a life without you in it, I realize I don't want to imagine that at all.</li>
+      <li>You didn't just love me — you made me a better version of myself, and I intend to spend my life staying close enough to keep becoming that.</li>
+    </ul>
+
+    <ul class="reasons-list lang-block" id="reasons-lang-tn">
+      <li>Nee enna edhuvum expect pannama paathukurathu.</li>
+      <li>Naan onnum pesama irundhaalum, nee kekkurai, puriyum unakku.</li>
+      <li>En mistakes-ku kooda nee patience kaamikkurai.</li>
+      <li>Real-a care panna apadi irukku nu nee kaamikittai, andha feeling naan lose panna kudathu nu ninaikkiren.</li>
+      <li>Unnoda illama vaazhkai nenachaale, atha naan imagine pannave venaam nu therinjikuren.</li>
+      <li>Nee ennai better-a maathinaai — so naa unnoda irundhu andha better version-a continue-a irukka try pannuven.</li>
+    </ul>
+  </section>
+
+  <!-- BIRTHDAY CAKE -->
+  <section class="section" id="birthday-cake">
+    <img class="section-bg" src="Photos/Couple Images 7.jpg" alt="">
+    <div class="section-overlay" style="background:linear-gradient(180deg, rgba(255,245,248,.88), rgba(255,214,230,.88));"></div>
+    <button class="music-toggle" data-audio="audio-cake" title="Play/stop music">🎵</button>
+    <audio id="audio-cake" src="Audios/Uyire Uyire.mp3" loop></audio>
+    <h2 class="script reveal">Make a Wish</h2>
+    <p class="sub reveal">cut the cake, but make a wish first 🎂</p>
+    <div class="cake-wrap reveal">
+      <div class="cake-scene">
+        <div class="knife" id="knife">
+          <div class="blade"></div>
+          <div class="handle"></div>
+        </div>
+        <div class="candles">
+          <div class="candle"><div class="flame"></div></div>
+          <div class="candle"><div class="flame"></div></div>
+          <div class="candle"><div class="flame"></div></div>
+        </div>
+        <div class="cake" id="cake">
+          <div class="cake-half left">
+            <div class="layer layer-top"></div>
+            <div class="layer layer-bottom"></div>
+          </div>
+          <div class="cake-half right">
+            <div class="layer layer-top"></div>
+            <div class="layer layer-bottom"></div>
+          </div>
+          <div class="slice-line"></div>
+        </div>
+      </div>
+      <button class="cut-btn" id="cutBtn">Cut the Cake 🔪</button>
+      <p id="cakeMsg">May every wish you make today find its way to you. 🎉</p>
+    </div>
+  </section>
+
+  <!-- GIFTS -->
+  <section class="section" id="gifts">
+    <img class="section-bg" src="Photos/Couple Images 8.jpg" alt="">
+    <div class="section-overlay" style="background:linear-gradient(rgba(255,225,236,.88), rgba(255,225,236,.88));"></div>
+    <h2 class="script reveal">My Real Gift to You</h2>
+    <p class="pledge reveal">"Stay with me for life, my love — because I could never bring myself to let you go."</p>
+    <div class="gift-grid stagger">
+      <div class="gift-box" data-audio="audio-gift1">
+        <img src="Photos/Hug Image.jpg" alt="gift 1">
+        <span class="gift-icon">🎵</span>
+      </div>
+      <div class="gift-box" data-audio="audio-gift2">
+        <img src="Photos/Kiss Image.jpg" alt="gift 2">
+        <span class="gift-icon">🎵</span>
+      </div>
+      <div class="gift-box" data-audio="audio-gift3">
+        <img src="Photos/Marriage Image.jpg" alt="gift 3">
+        <span class="gift-icon">🎵</span>
+      </div>
+    </div>
+    <audio id="audio-gift1" src="Audios/Pakkam vandhu pazhagadi.mp3"></audio>
+    <audio id="audio-gift2" src="Audios/antha vanavillil pathi.mp3"></audio>
+    <audio id="audio-gift3" src="Audios/Vaazhka Pogum Thooram.mp3"></audio>
+  </section>
+
+  <!-- FINAL WISH -->
+  <section class="section" id="final-wish">
+    <img class="section-bg" src="Photos/Couple Images 9.jpg" alt="">
+    <div class="section-overlay" style="background:linear-gradient(160deg, rgba(255,196,220,.68), rgba(230,0,92,.68));"></div>
+    <button class="music-toggle" data-audio="audio-final-wish" title="Play/stop music">🎵</button>
+    <audio id="audio-final-wish" src="Audios/Nee Kidaithai.mp3" loop></audio>
+    <h2 class="script reveal">My Final Wish</h2>
+    <button class="lang-toggle-btn reveal" data-target="wish-lang">Switch to Tanglish</button>
+
+    <div class="lang-block active reveal" id="wish-lang-en">
+      <p class="msg">If I could wish for just one thing on your birthday, it wouldn't be for the world to give you everything — it would be for you to always know how loved you are, on the ordinary days as much as this one. May this year bring you every bit of the softness, laughter, and peace you deserve. And no matter how far time takes us, I hope some part of today stays with you forever.</p>
+      <p class="big-love script">I love you, endlessly. ❤️</p>
+    </div>
+
+    <div class="lang-block" id="wish-lang-tn">
+      <p class="msg">Un birthday-ku naan onnu mattum wish pannanumna — world unaku ellame kudukanum nu illa, nee epozhudhume evlo love pattavanga nu unaku therinjikonum, ordinary naalilaiyum indha naalilaiyum. Indha varusham un softness, sirippu, peace ellame niraiya kidaikkanum. Time evlo doora ponalum, indha naal-oda oru bit un manasil endrendrum nirainthu irukkum nu naan wish pannuren.</p>
+      <p class="big-love script">Naan unna romba love pandren, endrendrum ❤️</p>
+    </div>
+  </section>
+
+  <!-- FINAL ADVICE -->
+  <section class="section" id="final-advice">
+    <img class="section-bg" src="Photos/Couple Images 1.jpg" alt="">
+    <div class="section-overlay" style="background:linear-gradient(rgba(255,245,248,.88), rgba(255,225,236,.88));"></div>
+    <button class="music-toggle" data-audio="audio-final-advice" title="Play/stop music">🎵</button>
+    <!--
+      ✎ BUG FIXED: this tag used to be src="Audios/.mp3" (no filename at all),
+      which threw a console error and played nothing. Put your real song's
+      filename in below.
+    -->
+    <audio id="audio-final-advice" src="Audios/Unai Serndhidavey Mendum.mp3" loop></audio>
+    <h2 class="script reveal">My Final Advice</h2>
+    <p class="msg reveal">Remember, you are braver than you believe, stronger than you seem, and more loved than you think.</p>
+    <a class="cta-btn reveal" href="video-page.html" id="videoLink">Watch My Final Advice</a>
+  </section>
+
+</main>
+
+<footer id="footer">
+  <p>made with love, just for you ♡</p>
+  <div class="contact-links">
+    <!-- ✎ BUG FIXED: tel: and wa.me links must never contain a space in the
+         number — the old version had "+91 9361024714" which broke
+         tap-to-call and WhatsApp deep links on real phones. -->
+    <a href="tel:+919361024714">📞 Call Me</a>
+    <a href="https://wa.me/919361024714" target="_blank" rel="noopener">💬 WhatsApp Me</a>
+    <a href="https://instagram.com/gokul_m_4568" target="_blank" rel="noopener">📸 Message on Instagram</a>
+  </div>
+</footer>
+
+<script>
+  // Floating hearts in hero
+  const hero = document.getElementById('hero');
+  const symbols = ['❤️','💕','💗','💖'];
+  for (let i = 0; i < 16; i++) {
+    const h = document.createElement('div');
+    h.className = 'heart-fall';
+    h.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+    h.style.left = Math.random() * 100 + '%';
+    h.style.fontSize = (1 + Math.random() * 1.2) + 'rem';
+    h.style.animationDuration = (6 + Math.random() * 6) + 's';
+    h.style.animationDelay = (Math.random() * 8) + 's';
+    hero.appendChild(h);
+  }
+
+  // ---------- Scroll-triggered reveal animations ----------
+  // Every .reveal / .stagger element animates in the moment it enters the
+  // viewport, instead of everything being visible immediately on load.
+  const revealTargets = document.querySelectorAll('.reveal, .stagger');
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in-view');
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  revealTargets.forEach(el => revealObserver.observe(el));
+
+  // ---------- Per-section music toggle (only one plays at a time) ----------
+  const allAudios = Array.from(document.querySelectorAll('audio'));
+  const musicButtons = document.querySelectorAll('.music-toggle');
+
+  function stopAllAudio(exceptId){
+    allAudios.forEach(a => {
+      if (a.id !== exceptId) { a.pause(); a.currentTime = 0; }
+    });
+    musicButtons.forEach(b => {
+      if (b.dataset.audio !== exceptId) b.classList.remove('playing');
+    });
+    document.querySelectorAll('.gift-box').forEach(g => g.classList.remove('playing'));
+  }
+
+  musicButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const audio = document.getElementById(btn.dataset.audio);
+      if (audio.paused) {
+        stopAllAudio(audio.id);
+        audio.play().catch(()=>{});
+        btn.classList.add('playing');
+      } else {
+        audio.pause();
+        audio.currentTime = 0;
+        btn.classList.remove('playing');
+      }
+    });
+  });
+
+  // ---------- Language toggle (English <-> Tanglish) ----------
+  document.querySelectorAll('.lang-toggle-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.target;
+      const en = document.getElementById(target + '-en');
+      const tn = document.getElementById(target + '-tn');
+      const showingEn = en.classList.contains('active');
+      en.classList.toggle('active', !showingEn);
+      tn.classList.toggle('active', showingEn);
+      btn.textContent = showingEn ? 'Switch to English' : 'Switch to Tanglish';
+    });
+  });
+
+  // ---------- Birthday cake: knife + 3D cut + falling slice + dissolving flames ----------
+  const cutBtn = document.getElementById('cutBtn');
+  const cake = document.getElementById('cake');
+  const knife = document.getElementById('knife');
+  const cakeMsg = document.getElementById('cakeMsg');
+  const flames = document.querySelectorAll('.flame');
+
+  cutBtn.addEventListener('click', function () {
+    cutBtn.disabled = true;
+    knife.classList.add('show');
+    setTimeout(() => { cake.classList.add('slicing'); cake.classList.add('cut'); }, 900);
+    setTimeout(() => { knife.classList.remove('show'); knife.classList.add('retract'); }, 1300);
+    setTimeout(() => { cake.classList.add('dropped'); }, 1700);
+    flames.forEach((f, i) => {
+      setTimeout(() => { f.classList.add(i % 2 === 0 ? 'out-left' : 'out-right'); }, 1900 + i * 250);
+    });
+    setTimeout(() => { cakeMsg.classList.add('show'); }, 2900);
+  });
+
+  // ---------- Gift photos: click to play each one's music ----------
+  document.querySelectorAll('.gift-box').forEach(box => {
+    box.addEventListener('click', () => {
+      const audio = document.getElementById(box.dataset.audio);
+      const isPlaying = !audio.paused;
+      stopAllAudio(isPlaying ? null : audio.id);
+      if (isPlaying) {
+        audio.pause();
+        audio.currentTime = 0;
+        box.classList.remove('playing');
+      } else {
+        audio.play().catch(()=>{});
+        box.classList.add('playing');
+      }
+    });
+  });
+
+  // ---------- Smooth handoff to the video page ----------
+  document.getElementById('videoLink').addEventListener('click', function(e){
+    e.preventDefault();
+    document.body.style.transition = 'opacity .3s ease';
+    document.body.style.opacity = '0';
+    setTimeout(() => { window.location.href = this.getAttribute('href'); }, 300);
+  });
+</script>
+</body>
+</html>

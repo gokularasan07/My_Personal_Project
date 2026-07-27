@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <title>Video Page</title>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        background-image: url("Photos/Naruto and hinata.jpg");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+        min-height: 100vh;
+        padding-bottom: 90px;
+        display: flex;
+        flex-direction: column;
+        opacity: 0;
+        animation: pageIn .7s ease forwards;
+      }
+      @keyframes pageIn{ from{ opacity:0; transform:translateY(14px);} to{ opacity:1; transform:translateY(0);} }
+
+      h1 { font-weight: bold; text-shadow: 0 0 15px black; }
+
+      .open-box-wrapper {
+        flex: 1; display: flex; align-items: center; justify-content: center;
+        min-height: 60vh; transition: opacity 0.5s ease, max-height 0.5s ease; overflow: hidden;
+      }
+      .open-box-wrapper.hidden { opacity: 0; max-height: 0; min-height: 0; margin: 0; }
+      .open-box {
+        width: 160px; height: 160px; background: rgba(255, 255, 255, 0.12);
+        border: 2px solid rgba(255, 255, 255, 0.8); border-radius: 20px; backdrop-filter: blur(6px);
+        display: flex; align-items: center; justify-content: center; font-size: 4rem; color: #ff4d6d;
+        cursor: pointer; box-shadow: 0 0 25px rgba(255, 77, 109, 0.6); animation: pulse 1.6s infinite ease-in-out;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+      }
+      .open-box:hover { transform: scale(1.1); box-shadow: 0 0 40px rgba(255, 77, 109, 0.9); }
+      .open-box:active { transform: scale(0.95); }
+      @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+      .open-hint { position: absolute; bottom: -2.2rem; width: 100%; text-align: center; color: #fff; text-shadow: 0 0 10px black; font-size: 0.95rem; }
+      .open-box-inner { position: relative; }
+
+      #videoSection { opacity: 0; max-height: 0; overflow: hidden; transition: opacity 0.6s ease, max-height 0.6s ease; width: 100%; }
+      #videoSection.show { opacity: 1; max-height: 2000px; }
+      .carousel-wrap { display: flex; justify-content: center; align-items: center; gap: 0.6rem; width: 100%; }
+      .video-track { display: flex; gap: 1.2rem; overflow-x: auto; scroll-behavior: smooth; scroll-snap-type: x mandatory; padding: 0.5rem; max-width: 82vw; scrollbar-width: thin; }
+      .video-item {
+        flex: 0 0 280px; scroll-snap-align: center; text-align: center;
+        opacity: 0; transform: translateY(20px) scale(.96);
+        transition: opacity .5s ease, transform .5s ease;
+      }
+      .video-item.in-view{ opacity: 1; transform: translateY(0) scale(1); }
+      .video-item .tag { display: inline-block; margin-bottom: 0.4rem; padding: 0.2rem 0.8rem; border-radius: 999px; background: rgba(255, 77, 109, 0.35); color: #fff; font-size: 0.8rem; font-weight: 600; text-shadow: 0 0 6px rgba(0, 0, 0, 0.5); }
+      video { width: 100%; height: 340px; object-fit: cover; border-radius: 20px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); background: transparent; transition: 0.4s; }
+      video:hover { transform: scale(1.05); }
+      .carousel-btn { width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.6); background: rgba(0, 0, 0, 0.4); color: #fff; font-size: 1.2rem; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; transition: background 0.3s, transform 0.2s; }
+      .carousel-btn:hover { background: rgba(255, 77, 109, 0.6); transform: scale(1.08); }
+      @media (max-width: 768px) { .video-track { max-width: 70vw; } .video-item { flex: 0 0 220px; } video { height: 260px; } }
+
+      footer { position: fixed; bottom: 0; left: 0; right: 0; padding: 16px 20px; background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: space-between; z-index: 1000; }
+      .btn-back { background: rgba(255, 255, 255, 0.15); border: 1px solid rgba(255, 255, 255, 0.5); color: #fff; }
+      .btn-back:hover { background: rgba(255, 255, 255, 0.3); color: #fff; }
+      .btn-ask { background: linear-gradient(135deg, #ff4d6d, #ff8fa3); border: none; color: #fff; font-weight: 600; box-shadow: 0 0 15px rgba(255, 77, 109, 0.6); }
+      .btn-ask:hover { box-shadow: 0 0 25px rgba(255, 77, 109, 0.9); color: #fff; }
+
+      #marryModal .modal-content { background: #1a1025; color: #fff; border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.2); }
+      #marryModal .modal-body { text-align: center; padding: 2.5rem 1.5rem; }
+      #marryModal h2 { margin-bottom: 2rem; }
+      .marry-options { display: flex; justify-content: center; gap: 1.5rem; position: relative; min-height: 60px; }
+      #btnYes { background: #ff4d6d; border: none; color: #fff; font-weight: 600; }
+      #btnNo { background: transparent; border: 1px solid rgba(255, 255, 255, 0.6); color: #fff; position: relative; transition: transform 0.15s ease; }
+      #yesMessage { display: none; font-size: 1.4rem; margin-top: 1.5rem; animation: pop .4s ease; }
+      @keyframes pop{ 0%{ transform:scale(.7); opacity:0;} 100%{ transform:scale(1); opacity:1;} }
+    </style>
+  </head>
+
+  <body>
+    <!-- ✎ Replace the src below with your own audio file's path -->
+    <audio id="bgMusic" src="Audios/Love Ringtone.mp3" autoplay></audio>
+
+    <div class="container py-5 flex-grow-1 d-flex flex-column">
+      <h1 class="text-center text-white mb-5">This is for You ❤️</h1>
+
+      <div class="open-box-wrapper" id="openBoxWrapper">
+        <div class="open-box-inner">
+          <div class="open-box" id="openBox">❤️</div>
+          <div class="open-hint">Tap the heart to open</div>
+        </div>
+      </div>
+
+      <div id="videoSection">
+        <div class="carousel-wrap">
+          <button class="carousel-btn" id="scrollLeft">‹</button>
+          <div class="video-track" id="videoTrack">
+            <div class="video-item"><span class="tag">01</span><video controls><source src="Videos/Morning moment.mp4" /></video></div>
+            <div class="video-item"><span class="tag">02</span><video controls><source src="Videos/Happy moment.mp4" /></video></div>
+            <div class="video-item"><span class="tag">03</span><video controls><source src="Videos/Say love you.mp4" /></video></div>
+            <div class="video-item"><span class="tag">04</span><video controls><source src="Videos/Find them.mp4" /></video></div>
+            <div class="video-item"><span class="tag">05</span><video controls><source src="Videos/Love Meaning.mp4" /></video></div>
+            <div class="video-item"><span class="tag">06</span><video controls><source src="Videos/What is love.mp4" /></video></div>
+            <div class="video-item"><span class="tag">07</span><video controls><source src="Videos/One girls want me.mp4" /></video></div>
+            <div class="video-item"><span class="tag">08</span><video controls><source src="Videos/Kannakuzhiya.mp4" /></video></div>
+            <div class="video-item"><span class="tag">09</span><video controls><source src="Videos/Not holding love.mp4" /></video></div>
+            <div class="video-item"><span class="tag">10</span><video controls><source src="Videos/Say sorry.mp4" /></video></div>
+            <div class="video-item"><span class="tag">11</span><video controls><source src="Videos/Fun Moment.mp4" /></video></div>
+            <div class="video-item"><span class="tag">12</span><video controls><source src="Videos/Give me love.mp4" /></video></div>
+            <div class="video-item"><span class="tag">13</span><video controls><source src="Videos/Explain love.mp4" /></video></div>
+            <div class="video-item"><span class="tag">14</span><video controls><source src="Videos/I tell You.mp4" /></video></div>
+            <div class="video-item"><span class="tag">15</span><video controls><source src="Videos/One Life.mp4" /></video></div>
+          </div>
+          <button class="carousel-btn" id="scrollRight">›</button>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <button class="btn btn-back" id="btnBack">⬅ Back</button>
+      <button class="btn btn-ask" id="btnAsk" data-bs-toggle="modal" data-bs-target="#marryModal">💍 One more thing...</button>
+    </footer>
+
+    <div class="modal fade" id="marryModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-body">
+            <h2 id="marryQuestion">Will you marry me? 💍</h2>
+            <div class="marry-options">
+              <button class="btn btn-lg" id="btnYes">Yes</button>
+              <button class="btn btn-lg" id="btnNo">No</button>
+            </div>
+            <div id="yesMessage">Thanks, you said <strong>YES</strong>! ❤️😘</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      const bgMusic = document.getElementById("bgMusic");
+      let musicStopped = false;
+      function stopAllMedia() {
+        if (musicStopped) return;
+        musicStopped = true;
+        bgMusic.pause();
+        document.querySelectorAll("audio, video").forEach((media) => media.pause());
+      }
+      document.addEventListener("click", stopAllMedia, { once: true });
+      document.addEventListener("touchstart", stopAllMedia, { once: true });
+      bgMusic.play().catch(() => {});
+
+      const openBox = document.getElementById("openBox");
+      const openBoxWrapper = document.getElementById("openBoxWrapper");
+      const videoSection = document.getElementById("videoSection");
+      openBox.addEventListener("click", () => {
+        openBoxWrapper.classList.add("hidden");
+        videoSection.classList.add("show");
+      });
+
+      // Videos fade/scale in one-by-one as they scroll into view in the carousel
+      const videoItems = document.querySelectorAll('.video-item');
+      const videoObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) entry.target.classList.add('in-view');
+        });
+      }, { threshold: 0.3, root: document.getElementById('videoTrack') });
+      videoItems.forEach(v => videoObserver.observe(v));
+
+      const videoTrack = document.getElementById("videoTrack");
+      document.getElementById("scrollLeft").addEventListener("click", () => videoTrack.scrollBy({ left: -300, behavior: "smooth" }));
+      document.getElementById("scrollRight").addEventListener("click", () => videoTrack.scrollBy({ left: 300, behavior: "smooth" }));
+
+      // ✎ BUG FIXED: this used to rely only on browser history (window.history.back()),
+      // which breaks if this page is opened directly (e.g. from a bookmark). It now
+      // always goes back to the main page's Final Advice section, with a fade.
+      document.getElementById("btnBack").addEventListener("click", () => {
+        document.body.style.transition = 'opacity .3s ease';
+        document.body.style.opacity = '0';
+        setTimeout(() => { window.location.href = 'main-page.html#final-advice'; }, 300);
+      });
+
+      const btnYes = document.getElementById("btnYes");
+      const btnNo = document.getElementById("btnNo");
+      const yesMessage = document.getElementById("yesMessage");
+      const marryQuestion = document.getElementById("marryQuestion");
+      const marryOptions = document.querySelector(".marry-options");
+
+      btnYes.addEventListener("click", () => {
+        marryQuestion.style.display = "none";
+        marryOptions.style.display = "none";
+        yesMessage.style.display = "block";
+      });
+
+      function dodge() {
+        const boxWidth = marryOptions.clientWidth;
+        const boxHeight = marryOptions.clientHeight;
+        const btnWidth = btnNo.offsetWidth;
+        const btnHeight = btnNo.offsetHeight;
+        const maxX = Math.max(boxWidth - btnWidth, 0);
+        const maxY = Math.max(boxHeight - btnHeight, 40);
+        const randX = Math.random() * maxX - maxX / 2;
+        const randY = Math.random() * maxY - maxY / 2;
+        btnNo.style.position = "relative";
+        btnNo.style.left = randX + "px";
+        btnNo.style.top = randY + "px";
+      }
+      btnNo.addEventListener("mouseenter", dodge);
+      btnNo.addEventListener("touchstart", (e) => { e.preventDefault(); dodge(); });
+
+      document.getElementById("marryModal").addEventListener("hidden.bs.modal", () => {
+        marryQuestion.style.display = "block";
+        marryOptions.style.display = "flex";
+        yesMessage.style.display = "none";
+        btnNo.style.left = "";
+        btnNo.style.top = "";
+      });
+    </script>
+  </body>
+</html>
